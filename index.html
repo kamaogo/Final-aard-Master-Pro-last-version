@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI MASTER PRO - 2026 STEALTH EDITION</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;900&display=swap');
+        body { background: radial-gradient(circle at center, #0f172a 0%, #020617 100%); font-family: 'Segoe UI', sans-serif; color: #f1f5f9; }
+        .cyber-font { font-family: 'Orbitron', sans-serif; }
+        .glass-panel { background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.8); }
+        .scan-line { width: 100%; height: 2px; background: #3b82f6; position: absolute; top: 0; left: 0; animation: scan 2s linear infinite; box-shadow: 0 0 15px #3b82f6; z-index: 10; display: none; }
+        @keyframes scan { 0% { top: 0; } 100% { top: 100%; } }
+        .btn-glow { background: linear-gradient(90deg, #1e40af, #3b82f6); box-shadow: 0 0 20px rgba(59, 130, 246, 0.4); transition: 0.3s; }
+        .btn-glow:active { transform: scale(0.95); box-shadow: 0 0 5px rgba(59, 130, 246, 0.8); }
+    </style>
+</head>
+<body class="flex flex-col items-center p-4 min-h-screen">
+
+    <div id="activation-screen" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-6">
+        <div class="w-full max-w-sm glass-panel p-8 rounded-[2.5rem] text-center">
+            <div class="mb-6">
+                <div class="w-20 h-20 bg-blue-600/20 border border-blue-500 rounded-full flex items-center justify-center mx-auto mb-4 animate-pulse">
+                    <span class="text-3xl text-blue-400">🔑</span>
+                </div>
+                <h2 class="text-2xl cyber-font font-black italic tracking-wider text-blue-400">ACCESS LOCKED</h2>
+                <p class="text-[10px] text-slate-500 mt-2 uppercase tracking-widest">Enter Secret License Key to Initialize AI</p>
+            </div>
+            <input type="password" id="license-key" placeholder="••••••••" 
+                class="w-full bg-black/40 border border-slate-700 rounded-2xl py-4 px-4 text-center text-blue-400 font-mono tracking-[8px] focus:border-blue-500 outline-none mb-6">
+            <button onclick="checkLicense()" class="w-full btn-glow text-white font-black py-4 rounded-2xl uppercase italic tracking-tighter">
+                Authorize AI Link
+            </button>
+            <p id="auth-error" class="text-[10px] text-red-500 font-bold mt-4 uppercase hidden animate-bounce">Invalid Key - Connection Blocked</p>
+        </div>
+    </div>
+
+    <div class="w-full max-w-md flex justify-between items-end mb-6 px-2">
+        <div>
+            <h1 class="text-3xl cyber-font font-black text-blue-500 tracking-tighter italic leading-none">AI MASTER <span class="text-white">PRO</span></h1>
+            <div class="flex items-center gap-2 mt-1">
+                <span class="w-2 h-2 bg-green-500 rounded-full animate-ping"></span>
+                <p class="text-[8px] text-green-500 font-bold uppercase tracking-[3px]">Quantum Engine Linked</p>
+            </div>
+        </div>
+        <div class="text-right glass-panel px-4 py-2 rounded-2xl border-blue-500/30">
+            <p class="text-[8px] text-blue-400 font-bold uppercase">Accuracy</p>
+            <p id="win-percent" class="text-white font-black text-xl italic">--%</p>
+        </div>
+    </div>
+
+    <div class="w-full max-w-md relative mb-6 rounded-[2rem] overflow-hidden border-2 border-slate-800 shadow-2xl">
+        <video id="video-feed" autoplay playsinline class="w-full bg-slate-950 aspect-square object-cover"></video>
+        <div id="scan-line" class="scan-line"></div>
+        <div class="absolute bottom-4 left-4 flex items-center gap-2 bg-black/60 px-4 py-2 rounded-full border border-white/10 backdrop-blur-md">
+            <p class="text-[10px] font-black tracking-widest text-white uppercase"><span class="text-blue-400">Status:</span> Scanning Live</p>
+        </div>
+    </div>
+
+    <div class="w-full max-w-md grid grid-cols-2 gap-4 mb-6">
+        <button onclick="processAI('WIN')" id="win-btn" class="glass-panel py-6 rounded-[2rem] text-center border-l-4 border-l-blue-500 active:bg-blue-600/20 transition-all">
+            <p class="text-xs font-black italic uppercase text-blue-400">Win Strategy</p>
+            <p class="text-[8px] text-slate-500">Maximum Stealth</p>
+        </button>
+        <button onclick="processAI('LOSE')" id="lose-btn" class="glass-panel py-6 rounded-[2rem] text-center border-l-4 border-l-red-500 active:bg-red-600/20 transition-all">
+            <p class="text-xs font-black italic uppercase text-red-400">Lose Mode</p>
+            <p class="text-[8px] text-slate-500">Bypass Detection</p>
+        </button>
+    </div>
+
+    <div id="result-box" class="hidden w-full max-w-md glass-panel p-6 rounded-[2.5rem] border border-blue-500/30 mb-10 animate-fade-in">
+        <div class="flex justify-between items-center mb-6">
+            <span id="strategy-tag" class="text-[10px] px-4 py-1 rounded-full font-black uppercase bg-blue-600 text-white"></span>
+            <button onclick="resetMemory()" class="text-[10px] text-slate-500 uppercase font-bold underline">Reset Memory</button>
+        </div>
+        
+        <p id="main-logic" class="text-xl text-white font-bold leading-tight mb-6 italic"></p>
+        
+        <div class="grid grid-cols-2 gap-4">
+            <div class="bg-black/40 p-4 rounded-2xl border border-white/5">
+                <p class="text-[9px] text-slate-500 uppercase font-black mb-1">Observation</p>
+                <p id="opp-cards" class="text-xs text-slate-300 font-medium"></p>
+            </div>
+            <div class="bg-black/40 p-4 rounded-2xl border border-blue-500/20">
+                <p class="text-[9px] text-blue-400 uppercase font-black mb-1">AI Move</p>
+                <p id="next-move" class="text-lg text-green-400 font-black"></p>
+            </div>
+        </div>
+    </div>
+
+    <p id="ai-status" class="text-[10px] text-slate-500 font-bold mb-4 italic uppercase tracking-widest text-center"></p>
+
+    <script>
+        const API_KEY = "AIzaSyDzuDtNicXCnUafN-oT3OkzRHci7D0U7UQ"; // আপনার API Key
+        let gameMemory = []; 
+        let isProcessing = false;
+
+        // Activation Logic
+        function checkLicense() {
+            const key = document.getElementById('license-key').value;
+            if(key === "BOSS100") { // আপনার সিক্রেট পাসওয়ার্ড
+                localStorage.setItem('activated', 'true');
+                document.getElementById('activation-screen').style.display = 'none';
+                initCamera();
+            } else {
+                document.getElementById('auth-error').classList.remove('hidden');
+            }
+        }
+        if(localStorage.getItem('activated')) document.getElementById('activation-screen').style.display = 'none';
+
+        // Camera
+        async function initCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { facingMode: 'environment', width: 1080 } 
+                });
+                document.getElementById('video-feed').srcObject = stream;
+            } catch (e) { alert("Camera Error!"); }
+        }
+        initCamera();
+
+        // AI Core
+        async function processAI(intent) {
+            if(isProcessing) return;
+            isProcessing = true;
+            
+            const scanLine = document.getElementById('scan-line');
+            const status = document.getElementById('ai-status');
+            scanLine.style.display = 'block';
+            status.innerHTML = `<span class="animate-pulse text-blue-500 italic">CALCULATING QUANTUM PROBABILITIES...</span>`;
+
+            const canvas = document.createElement('canvas');
+            const video = document.getElementById('video-feed');
+            canvas.width = video.videoWidth; canvas.height = video.videoHeight;
+            canvas.getContext('2d').drawImage(video, 0, 0);
+            const base64Image = canvas.toDataURL('image/jpeg', 0.5).split(',')[1];
+
+            const prompt = `Act as an Elite Undercover Card Strategist. 
+            Mode: ${intent}. (If WIN: find best card to win. If LOSE: choose a safe losing card to avoid suspicion).
+            Memory: ${JSON.stringify(gameMemory.slice(-5))}.
+            Analyze the image and return ONLY a JSON:
+            {"move":"Card Name", "logic":"Bangla advice (short/bold)", "prob":"90-99%", "opp":"Detected cards", "tag":"${intent}"}`;
+
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${API_KEY}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: "image/jpeg", data: base64Image } }] }] })
+                });
+
+                const data = await response.json();
+                const cleanJson = data.candidates[0].content.parts[0].text.match(/\{.*\}/s)[0];
+                const res = JSON.parse(cleanJson);
+
+                gameMemory.push({move: res.move, tag: res.tag});
+
+                // Update UI
+                document.getElementById('win-percent').innerText = res.prob;
+                document.getElementById('main-logic').innerText = res.logic;
+                document.getElementById('opp-cards').innerText = res.opp;
+                document.getElementById('next-move').innerText = res.move;
+                document.getElementById('strategy-tag').innerText = res.tag;
+                document.getElementById('strategy-tag').className = res.tag === 'WIN' ? 'bg-blue-600 px-3 py-1 rounded-full' : 'bg-red-600 px-3 py-1 rounded-full';
+                document.getElementById('result-box').classList.remove('hidden');
+                
+                if(navigator.vibrate) navigator.vibrate(100);
+            } catch (e) { status.innerText = "SCAN FAILED - RECONNECTING..."; }
+            finally {
+                isProcessing = false;
+                scanLine.style.display = 'none';
+                status.innerText = "READY FOR NEXT SCAN";
+            }
+        }
+
+        function resetMemory() {
+            gameMemory = [];
+            document.getElementById('result-box').classList.add('hidden');
+            alert("Memory Cleared!");
+        }
+    </script>
+</body>
+</html>
